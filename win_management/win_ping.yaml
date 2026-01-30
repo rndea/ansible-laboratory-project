@@ -1,0 +1,7 @@
+---
+- name: Ping Windows hosts
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run win_ping
+      ansible.windows.win_ping:

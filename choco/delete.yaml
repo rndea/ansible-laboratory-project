@@ -1,0 +1,10 @@
+---
+- name: Automatic Chocolatey bootstrap via Nexus internal repo
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Ensure temp directory exists
+      ansible.windows.win_file:
+        path: C:\Temp\ChocolateyInstall.ps1
+        state: absent

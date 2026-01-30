@@ -1,0 +1,12 @@
+---
+- hosts: windows
+  gather_facts: yes
+  
+  tasks:
+    - name: cek status
+      win_shell: Get-ChildItem "$env:USERPROFILE\.ansible_async" | Select-Object Name, LastWriteTime
+      register: status
+
+    - name: Show Chocolatey packages on host
+      debug:
+        msg: "{{ status.stdout_lines }}"

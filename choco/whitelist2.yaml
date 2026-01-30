@@ -1,0 +1,133 @@
+---
+- name: Install White List Software via Chocolatey (Optimized for 20 Hosts)
+  hosts: windows
+  gather_facts: yes
+
+  vars:
+    chocolatey_source: "http://172.23.2.35:38087/repository/choco-group/"
+    log_path: "C:\\Temp\\ansible_install_log.txt"
+
+  tasks:
+    - name: Ensure Temp directory exists
+      win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Create or clear installation log
+      win_copy:
+        content: "=== Software Installation Log ({{ ansible_date_time.date }} {{ ansible_date_time.time }}) ===`r`n"
+        dest: "{{ log_path }}"
+
+    - name: Install Chocolatey
+      win_chocolatey:
+        name: chocolatey
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: choco_result
+
+    - name: Log Chocolatey installation result
+      win_lineinfile:
+        path: "{{ log_path }}"
+        line: "Chocolatey: {{ 'OK' if choco_result is succeeded else 'FAILED' }}"
+
+    # ========================
+    #  Background installations
+    # ========================
+
+    - name: Install XAMPP (heavy installer, run in background)
+      win_chocolatey:
+        name: xampp
+        source: "{{ chocolatey_source }}"
+        state: present
+      async: 1800        # beri waktu 30 menit
+      poll: 15           # cek tiap 15 detik
+      register: xampp_result
+
+    - name: Log XAMPP installation result
+      win_lineinfile:
+        path: "{{ log_path }}"
+        line: "XAMPP: {{ 'OK' if xampp_result.finished else 'PENDING/FAILED' }}"
+
+    - name: Install VirtualBox (heavy installer, run in background)
+      win_chocolatey:
+        name: virtualbox
+        source: "{{ chocolatey_source }}"
+        state: present
+      async: 1200
+      poll: 15
+      register: vbox_result
+
+    - name: Log VirtualBox installation result
+      win_lineinfile:
+        path: "{{ log_path }}"
+        line: "VirtualBox: {{ 'OK' if vbox_result.finished else 'PENDING/FAILED' }}"
+
+    # ========================
+    #  Normal installations
+    # ========================
+
+    - name: Install VSCode
+      win_chocolatey:
+        name: vscode
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: vscode_result
+
+    - name: Install Google Chrome
+      win_chocolatey:
+        name: googlechrome
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: chrome_result
+
+    - name: Install Veyon
+      win_chocolatey:
+        name: veyon
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: veyon_result
+
+    - name: Install Zabbix Agent
+      win_chocolatey:
+        name: zabbix-agent
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: zabbix_result
+
+    - name: Install Orwell Dev-C++
+      win_chocolatey:
+        name: orwelldevcpp
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: devcpp_result
+
+    - name: Install 7Zip
+      win_chocolatey:
+        name: 7zip
+        source: "{{ chocolatey_source }}"
+        state: present
+      register: zip_result
+
+    # ========================
+    #  Logging summary
+    # ========================
+
+    - name: Append installation results to log file
+      win_lineinfile:
+        path: "{{ log_path }}"
+        line: |
+          Results:
+          - VSCode: {{ 'OK' if vscode_result is succeeded else 'FAILED' }}
+          - Chrome: {{ 'OK' if chrome_result is succeeded else 'FAILED' }}
+          - Veyon: {{ 'OK' if veyon_result is succeeded else 'FAILED' }}
+          - Zabbix Agent: {{ 'OK' if zabbix_result is succeeded else 'FAILED' }}
+          - Dev-C++: {{ 'OK' if devcpp_result is succeeded else 'FAILED' }}
+          - 7Zip: {{ 'OK' if zip_result is succeeded else 'FAILED' }}
+
+    - name: Show log file contents
+      win_shell: "Get-Content -Path '{{ log_path }}'"
+      register: log_output
+
+    - name: Display summary
+      ansible.builtin.debug:
+        msg: "{{ log_output.stdout_lines }}"

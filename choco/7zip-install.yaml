@@ -1,0 +1,11 @@
+---
+- name: Install 7zip
+  hosts: all
+  gather_facts: yes
+
+  tasks:
+    - name: Install 7zip using Chocolatey
+      win_chocolatey:
+        name: 7zip
+        source: http://172.23.2.35:38087/repository/choco-group/
+        state: present

@@ -1,0 +1,19 @@
+---
+- hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Remove VSCode packages
+      win_chocolatey:
+        name:
+          - vscode
+          - vscode.install
+        state: absent
+        source: http://172.23.2.35:38087/repository/choco-group/
+      tags: vscode
+    
+    - name: Uninstall VLC
+      win_chocolatey:
+        name: vlc.install
+        state: absent
+      tags: vlc

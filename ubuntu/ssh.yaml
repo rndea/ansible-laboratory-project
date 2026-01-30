@@ -1,0 +1,10 @@
+---
+- name: Konfigurasi SSH pada Ubuntu
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Restart SSH service
+      service:
+        name: ssh
+        state: restarted

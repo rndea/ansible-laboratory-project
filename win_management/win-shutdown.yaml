@@ -1,0 +1,6 @@
+---
+- name: Shutdown Windows hosts after 30 seconds
+  hosts: all
+  tasks:
+    - name: Schedule shutdown in 30 seconds
+      ansible.windows.win_shell: shutdown /s /t 30

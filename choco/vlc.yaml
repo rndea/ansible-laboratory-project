@@ -1,0 +1,18 @@
+---
+- hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install VLC using Chocolatey
+      win_chocolatey:
+        name: vlc
+        source: http://172.23.2.35:38087/repository/choco-group/
+        state: present
+      tags: install 
+    
+    - name: Uninstall VLC using Chocolatey
+      win_chocolatey:
+        name: vlc
+        source: http://172.23.2.35:38087/repository/choco-group/
+        state: absent
+      tags: uninstall

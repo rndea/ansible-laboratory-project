@@ -1,0 +1,22 @@
+- hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: List all Chocolatey packages
+      win_shell: |
+        # 1. coba reinstall core extension dari internal
+        C:\ProgramData\chocolatey\bin\choco.exe install chocolatey-core.extension --force --yes --source "http://172.23.6.106:8081/repository/chocolatey-group/" -v
+
+        # 2. jika sukses, coba install 7zip dari internal
+        C:\ProgramData\chocolatey\bin\choco.exe install 7zip --yes --source "http://172.23.6.106:8081/repository/chocolatey-group/"
+
+        # 3. jika internal masih gagal, fallback ke community (opsional)
+        C:\ProgramData\chocolatey\bin\choco.exe install 7zip --yes --source "https://community.chocolatey.org/api/v2/"
+
+
+      register: choco_packages
+
+    - name: Show Chocolatey packages on host
+      debug:
+        #msg: "{{ choco_packages.stdout_lines | select('match','^\\w') | list }}" #hapus header footer
+        msg: "{{ choco_packages.stdout_lines }}" #biasa

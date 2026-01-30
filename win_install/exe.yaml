@@ -1,0 +1,24 @@
+- name: Install Visual Studio Code via EXE
+  hosts: all
+  gather_facts: no
+
+  vars:
+    vscode_installer: C:\Temp\vscode.exe
+    vscode_url: http://172.23.2.35:38087/repository/windowsinstaller-hosted/exe/vscode/VSCodeUserSetup-x64-1.107.1.exe
+
+  tasks:
+    - name: Create temp directory
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Download VS Code System Installer
+      ansible.windows.win_get_url:
+        url: "{{ vscode_url }}"
+        dest: "{{ vscode_installer }}"
+
+    - name: Install VS Code silently
+      ansible.windows.win_package:
+        path: "{{ vscode_installer }}"
+        arguments: /VERYSILENT /NORESTART /MERGETASKS=!runcode
+        state: present

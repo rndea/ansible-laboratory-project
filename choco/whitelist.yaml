@@ -1,0 +1,62 @@
+- name: Install White List
+  hosts: windows
+  gather_facts: no
+  vars:
+    chocolatey_source: "http://172.23.2.35:38087/repository/choco-group/"
+
+  tasks:
+    - name: Install Chocolatey
+      win_chocolatey:
+        name: chocolatey
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install XAMPP-81
+      win_chocolatey:
+        name: xampp-81
+        source: "{{ chocolatey_source }}"
+        state: present
+      async: 1200
+      poll: 0
+
+    - name: Install VSCode
+      win_chocolatey:
+        name: vscode
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install Google Chrome
+      win_chocolatey:
+        name: googlechrome
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install VirtualBox
+      win_chocolatey:
+        name: virtualbox
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install Veyon
+      win_chocolatey:
+        name: veyon
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install Zabbix Agent
+      win_chocolatey:
+        name: zabbix-agent
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install Orwell Dev-C++
+      win_chocolatey:
+        name: orwelldevcpp
+        source: "{{ chocolatey_source }}"
+        state: present
+
+    - name: Install 7Zip
+      win_chocolatey:
+        name: 7zip
+        source: "{{ chocolatey_source }}"
+        state: present

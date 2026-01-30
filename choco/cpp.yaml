@@ -1,0 +1,12 @@
+---
+- hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install CPP using Chocolatey
+      win_chocolatey:
+        name: orwelldevcpp
+        version: '5.11'
+        source: http://172.23.2.35:38087/repository/choco-group/
+        state: present
+      tags: install 

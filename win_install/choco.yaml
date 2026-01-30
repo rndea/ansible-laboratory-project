@@ -1,0 +1,56 @@
+---
+- name: Install Chocolatey from Nexus RAW repo
+  hosts: all
+  gather_facts: no
+
+  vars:
+    choco_nupkg_url: http://172.23.2.35:38087/repository/choco-raw/choco/chocolatey.2.6.0.nupkg
+    nexus_choco_repo: http://172.23.2.35:38087/repository/choco-group/
+
+  tasks:
+    - name: Ensure temp directory exists
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+    
+    - name: Check if Chocolatey already installed
+      ansible.windows.win_stat:
+        path: C:\ProgramData\Chocolatey\bin\choco.exe
+      register: choco_check
+
+    - name: Download Chocolatey nupkg (RAW)
+      ansible.windows.win_get_url:
+        url: "{{ choco_nupkg_url }}"
+        dest: C:\Temp\chocolatey.nupkg
+        force: yes
+      when: not choco_check.stat.exists
+
+    - name: Rename nupkg to zip
+      ansible.windows.win_command: >
+        cmd /c copy /Y C:\Temp\chocolatey.nupkg C:\Temp\chocolatey.zip
+      when: not choco_check.stat.exists
+
+    - name: Extract Chocolatey
+      community.windows.win_unzip:
+        src: C:\Temp\chocolatey.zip
+        dest: C:\Temp\choco
+      when: not choco_check.stat.exists
+
+    - name: Run Chocolatey installer
+      ansible.windows.win_shell: |
+        Set-ExecutionPolicy Bypass -Scope Process -Force
+        C:\Temp\choco\tools\chocolateyInstall.ps1
+      args:
+        executable: powershell
+      when: not choco_check.stat.exists
+
+    - name: Add internal Nexus repo
+      ansible.windows.win_command: >
+        choco source add -n=internal
+        -s {{ nexus_choco_repo }}
+        --priority=1
+      ignore_errors: yes
+
+    - name: Disable Chocolatey community repo
+      ansible.windows.win_command: choco source disable -n=chocolatey
+      ignore_errors: yes

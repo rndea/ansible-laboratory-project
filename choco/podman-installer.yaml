@@ -1,0 +1,14 @@
+---
+- hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Install Podman CLI
+      win_chocolatey:
+        name: podman-cli 
+        state: present
+    
+    - name: Install Podman Desktop
+      win_chocolatey:
+        name: podman-Desktop
+        state: present

@@ -1,0 +1,12 @@
+---
+- name: Install VSCode melalui internal repository
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+  - name: Install VSCode
+    win_chocolatey:
+      name: vscode
+      version: '1.105.1'
+      source: http://172.23.2.35:38087/repository/choco-group/
+      state: present

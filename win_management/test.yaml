@@ -1,0 +1,19 @@
+---
+- name: Copy file to student's Desktop
+  hosts: all
+  gather_facts: no
+  vars:
+    student_user: "LAB 302"           # ganti sesuai username mahasiswa
+    src_file: "/mnt/c/Users/Rana Dea/Downloads/LOGO UPNVJ.png"    # file di repo controller
+    dest_path_template: "C:\\Users\\{{ student_user }}\\Pictures\\LOGO UPNVJ.png"
+  tasks:
+    - name: Ensure destination directory exists (Desktop)
+      win_file:
+        path: "C:\\Users\\{{ student_user }}\\Pictures"
+        state: directory
+
+    - name: Copy welcome file to student's Desktop
+      win_copy:
+        src: "{{ src_file }}"
+        dest: "{{ dest_path_template }}"
+        force: yes

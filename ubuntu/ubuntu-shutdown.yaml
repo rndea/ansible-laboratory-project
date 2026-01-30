@@ -1,0 +1,10 @@
+---
+- name: Shutdown Ubuntu/Linux hosts after 30 seconds
+  hosts: all
+  become: yes
+  tasks:
+    - name: Schedule shutdown in 1 minutes
+      command: shutdown -h +1
+      async: 0
+      poll: 0
+      ignore_errors: yes

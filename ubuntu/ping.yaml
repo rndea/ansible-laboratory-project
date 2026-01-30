@@ -1,0 +1,7 @@
+---
+- name: Verify connectivity to Ubuntu hosts
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Ping the remote hosts
+      ansible.builtin.ping:

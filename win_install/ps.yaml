@@ -1,0 +1,55 @@
+---
+- name: Bootstrap Chocolatey from Nexus
+  hosts: all
+  gather_facts: no
+
+  vars:
+    choco_install_script: C:\Temp\ChocolateyInstall.ps1
+    nexus_installer_url: http://172.23.2.35:38087/repository/choco-installer/main/ChocolateyInstall.ps1
+    nexus_choco_repo: http://172.23.2.35:38087/repository/choco-group/
+
+  tasks:
+    - name: Ensure temp directory exists
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Check if Chocolatey already installed
+      ansible.windows.win_stat:
+        path: C:\ProgramData\Chocolatey\bin\choco.exe
+      register: choco_check
+
+    - name: Download Chocolatey install script from Nexus
+      ansible.windows.win_get_url:
+        url: "{{ nexus_installer_url }}"
+        dest: "{{ choco_install_script }}"
+      when: not choco_check.stat.exists
+
+    - name: Install Chocolatey
+      ansible.windows.win_shell: |
+        Set-ExecutionPolicy Bypass -Scope Process -Force
+        & "{{ choco_install_script }}"
+      args:
+        executable: powershell
+      when: not choco_check.stat.exists
+
+    - name: Verify choco.exe exists
+      ansible.windows.win_stat:
+        path: C:\ProgramData\Chocolatey\bin\choco.exe
+      register: choco_verify
+
+    - name: Fail if Chocolatey not installed
+      ansible.builtin.fail:
+        msg: Chocolatey installation failed – choco.exe not found
+      when: not choco_verify.stat.exists
+
+    - name: Add internal Nexus repo
+      ansible.windows.win_command: >
+        choco source add -n=internal
+        -s {{ nexus_choco_repo }}
+        --priority=1
+      when: choco_verify.stat.exists
+
+    - name: Disable Chocolatey community repo
+      ansible.windows.win_command: choco source disable -n=chocolatey
+      when: choco_verify.stat.exists

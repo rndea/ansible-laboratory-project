@@ -1,0 +1,19 @@
+---
+- name: Create Windows user "UJIKOM"
+  hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: Create local user 'UJIKOM'
+      win_user:
+        name: "UJIKOM"
+        password: "ujikom-fik"
+        state: present
+        groups:
+          - "Users"
+        description: "Akun untuk keperluan ujian umum"
+
+    - name: Ensure 'UJIKOM' account enabled
+      win_user:
+        name: "UJIKOM"
+        account_disabled: no
